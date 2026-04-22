@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breach of the Duty of Care — Interactive Quiz</title>
+<meta name="description" content="Interactive revision quiz on the tort of negligence — breach of the duty of care. Case-matching game and self-marking flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    color: #1a1a1a;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 10% 0%, #f5ead7 0%, transparent 45%),
+      radial-gradient(circle at 100% 100%, #e5d6c0 0%, transparent 50%),
+      #faf5ec;
+    padding: 24px 18px 72px;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+
+  header { border-bottom: 2px solid #2a1a0f; padding-bottom: 18px; margin-bottom: 26px; }
+  .eyebrow {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase; color: #8b5a2b;
+  }
+  h1.title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700; font-size: clamp(28px, 4.5vw, 46px);
+    line-height: 1.05; margin: 6px 0 4px; letter-spacing: -0.5px;
+  }
+  .sub {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-size: clamp(15px, 2vw, 19px); color: #4a382a;
+  }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+  .tab {
+    background: transparent; border: 1.5px solid #2a1a0f;
+    padding: 10px 16px; cursor: pointer; font-family: 'Inter'; font-size: 13px;
+    font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+    transition: all 0.2s; color: #2a1a0f;
+  }
+  .tab.active { background: #2a1a0f; color: #faf5ec; }
+  .tab:hover:not(.active) { background: #e5d6c0; }
+
+  .card {
+    background: #fffdf7; border: 1px solid #c9b896;
+    box-shadow: 0 1px 0 #2a1a0f, 6px 8px 0 -2px #e5d6c0;
+    padding: 22px 24px; margin-bottom: 20px;
+  }
+  .card h2 {
+    font-family: 'Cormorant Garamond', serif; font-weight: 700;
+    font-size: 26px; margin: 0 0 4px;
+  }
+  .card .blurb {
+    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    color: #5a4230; margin: 0 0 16px; font-size: 16px;
+  }
+
+  .progress {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 1.5px; color: #5a4230; margin-bottom: 14px;
+  }
+  .progress-bar {
+    flex: 1; height: 4px; background: #e5d6c0; position: relative; overflow: hidden;
+  }
+  .progress-bar > span {
+    position: absolute; inset: 0; background: #8b5a2b;
+    transition: width 0.3s ease; display: block;
+  }
+
+  .match { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .match { grid-template-columns: 1fr; } }
+  .col-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 2px; color: #8b5a2b; margin-bottom: 6px;
+  }
+  .chip {
+    background: #fffdf7; border: 1.5px solid #2a1a0f;
+    padding: 12px 14px; cursor: pointer; text-align: left;
+    font-family: 'Inter'; font-size: 14px; line-height: 1.4;
+    transition: all 0.15s; width: 100%; display: block;
+    font-weight: 500; color: #1a1a1a;
+  }
+  .chip + .chip { margin-top: 8px; }
+  .chip.case { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; font-style: italic; }
+  .chip:hover:not(:disabled) { background: #f5ead7; transform: translateX(-2px); box-shadow: 2px 2px 0 #2a1a0f; }
+  .chip.selected { background: #2a1a0f; color: #faf5ec; }
+  .chip.matched {
+    background: #e8f0e3; border-color: #3d5a2e; color: #3d5a2e;
+    cursor: default; text-decoration: line-through; opacity: 0.65;
+  }
+  .chip.wrong { animation: shake 0.4s; background: #f8d7d7; border-color: #a02020; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .chip:disabled { cursor: not-allowed; }
+
+  .status {
+    margin-top: 16px; padding: 12px 14px; font-family: 'Cormorant Garamond', serif;
+    font-size: 17px; font-style: italic; background: #f5ead7; border-left: 3px solid #8b5a2b;
+    min-height: 52px;
+  }
+  .status.correct { background: #e8f0e3; border-left-color: #3d5a2e; color: #2a3d1e; }
+  .status.wrong   { background: #f8d7d7; border-left-color: #a02020; color: #5a1818; }
+
+  .btn {
+    background: #2a1a0f; color: #faf5ec; border: none;
+    padding: 12px 22px; font-family: 'Inter'; font-size: 13px; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover:not(:disabled) { background: #4a2e1a; transform: translate(-2px, -2px); box-shadow: 2px 2px 0 #8b5a2b; }
+  .btn.ghost { background: transparent; color: #2a1a0f; border: 1.5px solid #2a1a0f; }
+  .btn.ghost:hover:not(:disabled) { background: #2a1a0f; color: #faf5ec; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  .flash-q {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(20px, 2.8vw, 26px);
+    font-weight: 600; line-height: 1.3; margin: 0 0 18px; color: #1a1a1a;
+  }
+  textarea.input {
+    width: 100%; min-height: 140px; padding: 14px;
+    font-family: 'Inter'; font-size: 14.5px; line-height: 1.55;
+    border: 1.5px solid #c9b896; background: #fffdf7; color: #1a1a1a;
+    resize: vertical; outline: none;
+  }
+  textarea.input:focus { border-color: #2a1a0f; box-shadow: 2px 2px 0 #e5d6c0; }
+
+  .feedback {
+    margin-top: 16px; padding: 16px 18px;
+    background: #fffdf7; border: 1px solid #c9b896;
+    border-left: 4px solid #8b5a2b;
+    font-size: 14.5px; line-height: 1.55;
+  }
+  .feedback.excellent { border-left-color: #2e6b2a; background: #f1f7ee; }
+  .feedback.good      { border-left-color: #6b7b2a; background: #f7f5ee; }
+  .feedback.partial   { border-left-color: #c58a1f; background: #faf3e4; }
+  .feedback.wrong     { border-left-color: #a02020; background: #faeded; }
+
+  .verdict {
+    font-family: 'Cormorant Garamond', serif; font-weight: 700;
+    font-size: 18px; margin: 0 0 8px; letter-spacing: 0.3px;
+  }
+  .feedback p { margin: 6px 0; }
+  .feedback strong { color: #2a1a0f; }
+  .feedback ul { margin: 6px 0 10px; padding-left: 22px; }
+  .feedback li { margin: 2px 0; }
+
+  .model {
+    margin-top: 12px; padding: 12px 14px; background: #faf5ec;
+    border: 1px dashed #c9b896; font-size: 13.5px; line-height: 1.55;
+  }
+  .model .label {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px; color: #8b5a2b; margin-bottom: 6px;
+  }
+
+  .small { font-size: 12px; color: #5a4230; }
+  .hint { color: #8b5a2b; font-size: 12.5px; margin-top: 4px; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+
+  .finish { text-align: center; padding: 40px 20px; font-family: 'Cormorant Garamond', serif; }
+  .finish h2 { font-size: 42px; margin: 0 0 10px; font-weight: 700; }
+  .finish .score { font-size: 22px; color: #5a4230; font-style: italic; margin-bottom: 24px; }
+  .tally { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; font-family: 'Inter'; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+
+  footer { text-align: center; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Tort · Negligence · HA5004 / LW5003</div>
+    <h1 class="title">Breach of the Duty of Care</h1>
+    <div class="sub">An interactive first-class revision quiz — matching game and self-marking flashcards.</div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="match">1. Match cases to principles</button>
+    <button class="tab" data-tab="flash">2. Flashcards</button>
+  </nav>
+
+  <main id="app"></main>
+
+  <footer>
+    <p class="small">Sources: lecture slides 4.1 (Comparators) and 4.2 (Factors), and the topic outline. Marking is offline and pattern-based — reveal the model answer for full context.</p>
+  </footer>
+</div>
+
+<script>
+/* ====================================================================
+   DATA — Matching rounds
+   ==================================================================== */
+const ROUNDS = [
+  { id:'r1', title:'Round 1 — The Reasonable Person & Definition of Breach',
+    blurb:'The foundational objective standard and the framework for the breach question.',
+    pairs:[
+      { case:'Blyth v Birmingham Waterworks Co (1856)', principle:'Classic definition of negligence: omitting to do what a reasonable person would do, or doing what a prudent and reasonable person would not do.' },
+      { case:'Glasgow Corporation v Muir (1943) HL', principle:'The reasonable person is an impersonal test — eliminates the idiosyncrasies of the particular defendant (neither unduly timorous nor nonchalantly reckless).' },
+      { case:'Hall v Brooklands Auto-Racing Club (1933)', principle:'The reasonable person personified — “the man on the Clapham omnibus” (updated in Owens v Owens (2017) to the Boris Bus/Oyster Card).' },
+      { case:'Meadows v Khan (2021) UKSC', principle:'Sets out the six-stage framework for a negligence claim; breach is stage 3 — whether the defendant failed to show reasonable care in relation to a risk within the scope of duty.' },
+      { case:'Cole v Davis-Gilbert (2007) CA', principle:'“Accidents happen” — sometimes the victim cannot recover because fault cannot be established. A standard of perfection is not expected.' },
+    ]
+  },
+  { id:'r2', title:'Round 2 — Children, Illness & Special Personal Characteristics',
+    blurb:"When the defendant's characteristics alter (or do not alter) the comparator.",
+    pairs:[
+      { case:'Mullin v Richards (1998) CA', principle:'Child defendants are judged against an ordinarily prudent and reasonable child of the same age as the defendant (15-year-old schoolgirl ruler case).' },
+      { case:'Gorely v Codd (1966)', principle:'There is no minimum age of liability in tort and no defence of “childhood” (contrast with criminal law).' },
+      { case:'Carmarthenshire County Council v Lewis (1955)', principle:'A supervisor (e.g. parent/teacher) may owe an independent duty of reasonable supervision; judged against the standard of the reasonable parent/supervisor.' },
+      { case:'Dunnage v Randall (2015) CA', principle:'A defendant affected by physical or mental illness is judged against the purely objective standard of a reasonable person — the “price of moving freely in society”.' },
+      { case:'Roberts v Ramsbottom (1980) QBD', principle:'A driver who continued to drive while suffering a stroke remained liable — the objective standard was not displaced because his faculties were not entirely destroyed.' },
+      { case:'Mansfield v Weetabix (1997) CA', principle:'Contrast case — a driver who had no reason to know he suffered from a condition impairing his driving was NOT liable: the objective standard does not apply if fault/responsibility is entirely eliminated.' },
+    ]
+  },
+  { id:'r3', title:'Round 3 — Skilled Activities: The Bolam Framework',
+    blurb:'Professional and skilled defendants — the responsible body test and its gloss.',
+    pairs:[
+      { case:'Bolam v Friern Hospital Management Committee (1957)', principle:'The standard is that of the ordinary skilled person exercising and professing to have that special skill; compliance with a responsible body of professional opinion suffices.' },
+      { case:'Bolitho v City and Hackney Health Authority (1997) HL', principle:"Gloss on Bolam: the professional body's opinion must have a logical basis — involve a weighing of risks and benefits — and be capable of withstanding logical analysis; applies to omissions as well as acts." },
+      { case:'Maynard v West Midlands Regional Health Authority (1984) HL', principle:'Where two responsible bodies of professional opinion compete, the judge must NOT choose between them — mere preference for one is not enough to establish negligence.' },
+      { case:'Baker v Quantum Clothing Ltd (2011) UKSC', principle:'A person carrying out a skilled activity has a duty to take reasonable steps to keep their knowledge and practice up to date.' },
+      { case:'Marriott v West Midlands Regional Health Authority (1999)', principle:'Illustrates that, in the right (rare) case, the court CAN declare a medical or professional practice to be negligent despite support from within the profession.' },
+      { case:'Anderson v Lyotier (2008) QBD', principle:'Bolam is not confined to medicine — it applies to any skilled activity (here, a ski instructor).' },
+      { case:'Edward Wong Finance Co Ltd v Johnson, Stokes & Master (1984)', principle:'Common practice is not conclusive — if the practice itself is unreasonable / has failed to keep up to date, following it may still be a breach.' },
+      { case:'Roe v Minister of Health (1954)', principle:'Judge by foresight, not hindsight — conduct is assessed with the knowledge reasonably available at the time; also raises the concern about defensive practice.' },
+    ]
+  },
+  { id:'r4', title:'Round 4 — Learners & Amateurs',
+    blurb:'What standard applies when a defendant is learning, or an amateur doing a skilled task?',
+    pairs:[
+      { case:'Nettleship v Weston (1971) CA', principle:'A learner is judged by the objective standard of the reasonably competent, qualified person — morally not at fault, but legally liable (risk should fall on the insured party).' },
+      { case:'Wilsher v Essex Area Health Authority (1988) CA', principle:'A trainee or inexperienced professional is judged by the same standard as their more experienced colleagues — focus on the act, not the actor.' },
+      { case:'Wells v Cooper (1958)', principle:'An amateur who does not hold themselves out as skilled is judged against the standard of the reasonably competent amateur (householder DIY case).' },
+    ]
+  },
+  { id:'r5', title:'Round 5 — Likelihood & Seriousness of Foreseeable Harm',
+    blurb:'How probability and magnitude of harm affect the standard of care.',
+    pairs:[
+      { case:'Bolton v Stone (1951) HL', principle:"Likelihood of harm — remote possibilities do not require precautions; the reasonable person takes precautions only against risks 'reasonably likely to happen', not every conceivable risk." },
+      { case:'Haley v London Electricity Board (1965) HL', principle:'Foreseeability of a vulnerable class — D owes a higher standard where it is reasonably foreseeable that a class of persons (blind pedestrians) is more likely to suffer harm.' },
+      { case:'Yachuk v Oliver Blais (1949)', principle:"D's actual knowledge of a vulnerable class raises the standard of care (selling petrol to children)." },
+      { case:'Paris v Stepney Borough Council (1951) HL', principle:'Seriousness of harm — where D knows that this particular C is especially vulnerable (one-eyed workman), the gravity of potential harm raises the standard (provision of goggles).' },
+      { case:'Walker v Northumberland County Council (1995)', principle:'Known vulnerability of the actual claimant (work-related stress) raises the standard of care expected of D — especially after the first breakdown.' },
+      { case:'Beckett v Newalls Insulation Co Ltd (1953) CA', principle:'Seriousness of harm principle — the law expects greater care in carrying dynamite than butter, or keeping poison than lemonade.' },
+    ]
+  },
+  { id:'r6', title:'Round 6 — Practicability & Cost of Precautions',
+    blurb:'What precautions the reasonable person would actually take.',
+    pairs:[
+      { case:'Latimer v AEC Ltd (1953) HL', principle:'The cost/disruption of precautions matters — D was not required to close the factory in response to the flood; reasonable practicable steps (sawdust, warnings) sufficed.' },
+      { case:'The Wagon Mound (No. 2) (1966) PC', principle:'Where eliminating a real (not far-fetched) risk involves no difficulty, disadvantage or expense, the reasonable person would take that precaution.' },
+      { case:'Al-Kandari v J R Brown and Co (1988)', principle:'A warning may be a low-cost, reasonable precaution — failing to give one, where easy, can amount to breach.' },
+      { case:'Tomlinson v Congleton Borough Council (2003) HL', principle:'Obvious risks and free will — there is generally no duty to warn adult claimants of obvious risks willingly undertaken (absent lack of capacity or no genuine/informed choice); also a leading social-utility authority.' },
+    ]
+  },
+  { id:'r7', title:'Round 7 — Social Utility (Common Law & Statute)',
+    blurb:"The value of the defendant's activity and the impact of the Compensation Act 2006.",
+    pairs:[
+      { case:'Daborn v Bath Tramways (1946)', principle:'Social utility — the importance of the end served may justify the assumption of abnormal risk (national life would be intolerable if all trains were restricted to 5 mph).' },
+      { case:'Watt v Hertfordshire County Council (1954)', principle:'Saving life and limb justifies taking considerable risk — the human end of rescue is treated differently from commercial profit.' },
+      { case:'Scout Association v Barnes (2010) CA', principle:"Under s.1 Compensation Act 2006, whether social benefit justifies the risk is a question of fact, degree and judgment — to be decided individually, not by a 'broad brush' approach." },
+      { case:'Uren v Corporate Leisure (UK) Ltd (2010) QBD', principle:'s.1 Compensation Act 2006 adds nothing to the common law position on social utility.' },
+    ]
+  },
+  { id:'r8', title:'Round 8 — Emergency, Sport & Context',
+    blurb:'Adjustments reflecting the urgency or context of the activity.',
+    pairs:[
+      { case:'Wooldridge v Sumner (1963)', principle:"The standard of care 'depends' on the conditions — per Diplock LJ, context shapes what the reasonable person would do." },
+      { case:'United States v Carroll Towing Co (1947)', principle:"Judge Learned Hand's formulation — the reasonable person spends a reasonable amount on precautions against reasonable risks; an influential (if contested) economic framing." },
+      { case:'Jones v Boyce (1816)', principle:"Emergency action — less care is expected of a defendant (or claimant) reacting in the 'agony of the moment' (passenger jumping from a negligently driven coach)." },
+      { case:'Griffin v Mersey Regional Ambulance Service (1992)', principle:'Emergency is only one factor, NOT a trump card — a defendant (ambulance crossing a red light) can still be held negligent (apportioned 60:40).' },
+      { case:'Condon v Basi (1985)', principle:'Sporting context — participants are judged against the standard reasonably expected of a player in the relevant game, reflecting the inherent risks of the sport.' },
+    ]
+  },
+];
+
+/* ====================================================================
+   DATA — Flashcards (each has a checklist of required elements for
+   offline marking, plus a gold-standard model answer).
+   required.cases   — student must mention one of these (alternatives OK)
+   required.core    — principle keywords (substring, case-insensitive)
+   required.phrases — bonus phrases that elevate answer to first-class
+   ==================================================================== */
+const FLASHCARDS = [
+  {
+    q:"State the six-stage analytical framework for a negligence claim, identifying the stage at which breach sits and the source.",
+    model:"Per Meadows v Khan (2021) UKSC (majority), the stages are: (1) actionability — is the harm actionable in negligence? (2) scope of duty — against which risks does the duty protect? (3) breach — did D fail to take reasonable care in relation to a risk within the scope of duty? (4) factual causation; (5) duty nexus — sufficient nexus between harm and the duty? (6) legal responsibility — remoteness / intervening acts / mitigation. Breach is stage 3. The claimant bears the burden on stages 1–6; the defendant then has the burden on defences.",
+    required:{
+      cases:[ ['meadows','khan'] ],
+      core:['six','stage','actionab','scope','breach','causation','nexus','responsib'],
+      phrases:['burden','claimant','defences']
+    }
+  },
+  {
+    q:"How is breach defined, who bears the burden of proof, and to what standard?",
+    model:"Breach occurs where the defendant's actual conduct falls below the standard of care expected in law (Meadows v Khan). The claimant bears the burden of proof on the balance of probabilities — it must be more likely than not that D failed to take reasonable care to avoid reasonably foreseeable harm to C.",
+    required:{
+      cases:[ ['meadows','khan'] ],
+      core:['fall','below','standard','reasonable care','foreseeable'],
+      phrases:['balance of probab','claimant','burden','more likely than not']
+    }
+  },
+  {
+    q:"State the classic definition of negligence and give authority.",
+    model:"Per Alderson B in Blyth v Birmingham Waterworks Co (1856): negligence is the omission to do something which a reasonable person, guided upon those considerations which ordinarily regulate the conduct of human affairs, would do — or doing something which a prudent and reasonable person would not do.",
+    required:{
+      cases:[ ['blyth','birmingham'] ],
+      core:['omission','reasonable'],
+      phrases:['alderson','prudent','1856']
+    }
+  },
+  {
+    q:"What standard applies to an adult defendant performing an ordinary, unskilled activity? Cite authority.",
+    model:"The objective standard of the reasonable person (Blyth v Birmingham Waterworks (1856)). Personal characteristics of the defendant are disregarded — a legal fiction of a single standard (Glasgow Corporation v Muir (1943), per Lord Macmillan: the test is impersonal and eliminates idiosyncrasies). The reasonable person has been personified as 'the man on the Clapham omnibus' (Hall v Brooklands Auto-Racing Club (1933); updated in Owens v Owens (2017)).",
+    required:{
+      cases:[ ['blyth'], ['glasgow','muir'], ['hall','brooklands'] ],
+      core:['objective','reasonable person','personal'],
+      phrases:['clapham omnibus','impersonal','macmillan']
+    }
+  },
+  {
+    q:"What standard applies to a child defendant, and which case establishes it?",
+    model:"The mixed / modified objective standard: an ordinarily prudent and reasonable child of the same age as the defendant in the circumstances — Mullin v Richards (1998) CA, per Hutchinson LJ (15-year-old schoolgirls with plastic rulers). No other subjective characteristics are taken into account. There is no minimum age of tortious liability (Gorely v Codd (1966)).",
+    required:{
+      cases:[ ['mullin','richards'] ],
+      core:['same age','prudent','reasonable','child'],
+      phrases:['gorely','codd','no minimum age','15','schoolgirl']
+    }
+  },
+  {
+    q:"If a young child is likely to escape liability, what alternative route to a remedy might the claimant pursue?",
+    model:"The claimant may sue a person responsible for supervising the child (e.g. parent, guardian, school) for breach of an independent duty of reasonable supervision and control — judged against the objective standard of the reasonable parent/supervisor (Carmarthenshire County Council v Lewis (1955)).",
+    required:{
+      cases:[ ['carmarthen','lewis'] ],
+      core:['supervis','parent','reasonable'],
+      phrases:['control','independent duty','guardian','teacher']
+    }
+  },
+  {
+    q:"What standard applies to a defendant affected by physical or mental illness? Give authority.",
+    model:"The purely objective standard of the reasonable person (unaffected by illness) — Dunnage v Randall (2015) CA, per Arden LJ. The policy is that everyone owes the same duty for the protection of innocent victims; liability is 'the price for being able to move freely within society'. The only exception is where the illness has entirely eliminated fault or responsibility (e.g. where D did nothing at all to cause the injury).",
+    required:{
+      cases:[ ['dunnage','randall'] ],
+      core:['objective','reasonable person','illness'],
+      phrases:['arden','price','move freely','policy','innocent victim']
+    }
+  },
+  {
+    q:"Explain and contrast Roberts v Ramsbottom (1980) and Mansfield v Weetabix (1997).",
+    model:"Both involve ill drivers. In Roberts v Ramsbottom (1980) QBD the driver continued driving after a stroke and remained liable — the objective standard applied because his faculties were not entirely destroyed (he had some awareness). In Mansfield v Weetabix (1997) CA the driver was unaware he suffered from hypoglycaemia and was not liable — fault/responsibility was entirely eliminated. Post-Dunnage, Mansfield represents the narrow 'exception' where the objective standard does not apply.",
+    required:{
+      cases:[ ['roberts','ramsbottom'], ['mansfield','weetabix'] ],
+      core:['liable','not liable','aware','unaware'],
+      phrases:['stroke','hypoglycaem','faculties','exception','eliminat']
+    }
+  },
+  {
+    q:"State the Bolam test and its authority.",
+    model:"Per McNair J in Bolam v Friern Hospital Management Committee (1957): the standard of care expected of a defendant exercising a special skill (or holding themselves out as having one) is that of the ordinary skilled person exercising and professing to have that special skill — it is sufficient if the defendant acts in accordance with a practice accepted as proper at the time by a responsible body of competent professional opinion. Reasonable care, not the highest possible care.",
+    required:{
+      cases:[ ['bolam'] ],
+      core:['skill','responsible body','profess'],
+      phrases:['mcnair','ordinary skilled','accepted as proper','reasonable care','not the highest']
+    }
+  },
+  {
+    q:"State the Bolitho 'gloss' on Bolam and give authority.",
+    model:"Per Lord Browne-Wilkinson in Bolitho v City and Hackney Health Authority (1997) HL: the professional body relied upon must be demonstrably 'responsible', 'reasonable' and 'respectable' — its opinion must have a logical basis, involving a weighing of risks and benefits, and be capable of withstanding logical analysis. The court retains the power, in rare cases, to reject a body of opinion that is not logically defensible. Bolitho also confirmed Bolam applies to omissions.",
+    required:{
+      cases:[ ['bolitho'] ],
+      core:['logic','defensib','analysis','body'],
+      phrases:['risks and benefits','weighing','omission','rare','browne-wilkinson']
+    }
+  },
+  {
+    q:"Where two responsible bodies of professional opinion disagree, what should the court do? Cite authority.",
+    model:"The court must not choose between two competing responsible bodies of opinion — Maynard v West Midlands Regional Health Authority (1984) HL. A mere judicial preference is insufficient; D is not negligent if they followed one of the responsible bodies.",
+    required:{
+      cases:[ ['maynard'] ],
+      core:['not','choose','compet','body'],
+      phrases:['preference','judicial','responsible','insufficient']
+    }
+  },
+  {
+    q:"Does Bolam apply only to medical defendants? Authority?",
+    model:"No. Bolam applies to any skilled activity — e.g. ski instructors (Anderson v Lyotier (2008) QBD), solicitors (Edward Wong Finance v Johnson, Stokes & Master (1984)), and any other profession or skill.",
+    required:{
+      cases:[ ['anderson','lyotier'] ],
+      core:['not','only','medical','skilled'],
+      phrases:['ski','edward wong','solicitor','profession']
+    }
+  },
+  {
+    q:"Is compliance with common or established practice conclusive against a finding of breach? Authority?",
+    model:"No. Common practice is evidence but not conclusive — if the practice has failed to keep up to date or is unreasonable, following it may still amount to breach: Edward Wong Finance v Johnson, Stokes & Master (1984). There is a continuing duty to keep up to date: Baker v Quantum Clothing Ltd (2011) UKSC. A court will rarely declare an accepted professional practice negligent but may do so (Marriott v West Midlands RHA (1999)).",
+    required:{
+      cases:[ ['edward wong'], ['baker','quantum'] ],
+      core:['not conclus','practice','up to date'],
+      phrases:['marriott','rare','continuing duty','unreasonable']
+    }
+  },
+  {
+    q:"What standard applies to a learner driver (or trainee)? Why is it imposed despite the learner being morally blameless?",
+    model:"The objective standard of the reasonably competent, qualified person — Nettleship v Weston (1971) CA (per Lord Denning MR: 'a learner driver may be doing his best, but his incompetent best is not good enough'). Extended to trainee professionals in Wilsher v Essex AHA (1988) (judged by the standard of more experienced colleagues — focus on the act, not the actor). The policy rationale is risk allocation: morally the learner is not at fault, but legally she is liable because she is insured and the risk should fall on her (Lord Denning MR).",
+    required:{
+      cases:[ ['nettleship','weston'], ['wilsher'] ],
+      core:['objective','competent','qualified','insured'],
+      phrases:['denning','incompetent best','risk','act not the actor']
+    }
+  },
+  {
+    q:"How is an amateur (who does not profess skill) judged? Authority?",
+    model:"Against the objective standard of the reasonably competent amateur — Wells v Cooper (1958) (householder doing his own DIY). The Bolam 'skilled person' standard does not apply because the defendant has not held themselves out as possessing a special skill.",
+    required:{
+      cases:[ ['wells','cooper'] ],
+      core:['amateur','reasonably competent'],
+      phrases:['diy','householder','not held','profess']
+    }
+  },
+  {
+    q:"What are the key circumstances the comparator considers when deciding how to behave?",
+    model:"The court considers 'all the circumstances of the case' (Wooldridge v Sumner (1963), per Diplock LJ): (1) foreseeability of harm; (2) likelihood of foreseeable harm; (3) seriousness of foreseeable harm; (4) practicability and cost of precautions; (5) social utility of the activity (at common law and under s.1 Compensation Act 2006 / ss.3–5 SARAH 2015); (6) special contexts such as sporting activities and emergency action.",
+    required:{
+      cases:[ ['wooldridge','sumner'] ],
+      core:['foreseeab','likelihood','serious','precaution','social utility'],
+      phrases:['diplock','emergency','sport','compensation act','sarah']
+    }
+  },
+  {
+    q:"Explain the principle of foresight, not hindsight, with authority.",
+    model:"Conduct is judged by the standard of the reasonable person at the time of the act — not with the benefit of hindsight. Per Denning LJ in Roe v Minister of Health (1954): 'the court must not look at the 1947 accident with 1954 spectacles' — care must be exercised to judge conduct only in the light of knowledge then reasonably possessed.",
+    required:{
+      cases:[ ['roe'] ],
+      core:['foresight','hindsight','time','knowledge'],
+      phrases:['denning','spectacles','1947','1954']
+    }
+  },
+  {
+    q:"State the 'likelihood of harm' principle and illustrate with a leading case.",
+    model:"Principle: the greater the likelihood of foreseeable harm, the greater the care expected. Authority: Bolton v Stone (1951) HL — a cricket ball struck a person outside the ground perhaps once every several decades; the risk was so small that the reasonable person would not have taken steps to prevent it. Per Lord Oaksey, the reasonable person 'takes precautions against risks which are reasonably likely to happen', not every foreseeable risk.",
+    required:{
+      cases:[ ['bolton','stone'] ],
+      core:['likelihood','greater','care','probability'],
+      phrases:['cricket','reasonably likely','oaksey','remote','not every']
+    }
+  },
+  {
+    q:"How does a vulnerable class of claimants affect the standard of care? Cite authority.",
+    model:"Where D ought reasonably to foresee that a class of persons is more likely to suffer harm, D owes a higher standard to members of that class — Haley v London Electricity Board (1965) HL (warnings for blind pedestrians; the defendant ought to have foreseen that blind pedestrians use London pavements).",
+    required:{
+      cases:[ ['haley'] ],
+      core:['class','vulnerab','foresee','higher'],
+      phrases:['blind','electricity','pedestrian','warning']
+    }
+  },
+  {
+    q:"How is the principle affected where D actually KNOWS of the vulnerability?",
+    model:"Actual knowledge raises the standard further: (i) of a vulnerable class — Yachuk v Oliver Blais (1949) (selling petrol to children); (ii) of a vulnerable particular claimant — Paris v Stepney Borough Council (1951) HL (one-eyed workman, goggles); Walker v Northumberland County Council (1995) (work-related stress; after the first breakdown the employer knew).",
+    required:{
+      cases:[ ['yachuk'], ['paris','stepney'], ['walker','northumberland'] ],
+      core:['actual','know','higher','standard'],
+      phrases:['petrol','children','one-eyed','goggle','stress','breakdown']
+    }
+  },
+  {
+    q:"State the seriousness-of-harm principle and authority.",
+    model:"The greater the seriousness of the foreseeable harm, the greater the care expected. Per Singleton LJ in Beckett v Newalls Insulation Co Ltd (1953) CA: 'the law expects of a man a great deal more care in carrying a pound of dynamite than a pound of butter, or in keeping a bottle of poison than a bottle of lemonade.' The leading authority on seriousness combined with known vulnerability is Paris v Stepney Borough Council (1951) HL.",
+    required:{
+      cases:[ ['beckett','newalls'] ],
+      core:['serious','greater','care'],
+      phrases:['dynamite','butter','poison','lemonade','paris','stepney','singleton']
+    }
+  },
+  {
+    q:"State the principle governing the practicability / cost of precautions, and give two contrasting authorities.",
+    model:"The higher the cost of precautions relative to the risk, the less reasonable it is to require them. Low-cost precautions are more readily required (warnings, goggles): Paris v Stepney BC (1951); Al-Kandari v J R Brown (1988). Where precautions would be disproportionate, D is not required to take them: Latimer v AEC Ltd (1953) HL (not reasonable to close factory after flood — sawdust sufficed); Bolton v Stone (1951) (would have required abandoning cricket). Counter-view: The Wagon Mound (No.2) (1966) PC — if elimination involves no difficulty, disadvantage or expense, even a real but small risk should be eliminated.",
+    required:{
+      cases:[ ['latimer','aec'], ['wagon mound'] ],
+      core:['cost','precaution','reasonable','practic'],
+      phrases:['factory','sawdust','no difficulty','no expense','al-kandari','paris']
+    }
+  },
+  {
+    q:"Is there a duty to warn of obvious risks? Authority?",
+    model:"Generally no, where the claimant is an adult exercising genuine and informed choice — Tomlinson v Congleton Borough Council (2003/2004) HL, per Lord Hoffmann: 'a duty to protect against obvious risks or self-inflicted harm exists only in cases in which there is no genuine and informed choice, as in the case of employees whose work requires them to take the risk, or some lack of capacity, such as the inability of children to recognise danger.'",
+    required:{
+      cases:[ ['tomlinson','congleton'] ],
+      core:['obvious','no duty','warn','adult'],
+      phrases:['hoffmann','genuine','informed choice','capacity','children']
+    }
+  },
+  {
+    q:"State the social utility principle and identify its common law and statutory sources.",
+    model:"Principle: the greater the desirability of D's activity to society, the more cautious the court should be about finding breach (Tomlinson v Congleton BC (2003) HL). Common law illustrations: Daborn v Bath Tramways (1946) (national life); Watt v Hertfordshire CC (1954) (saving life and limb justifies considerable risk); Tomlinson (public benefit, free will, avoiding a 'grey and dull' safety regime — Lord Scott); Cole v Davis-Gilbert (2007) (preservation of village-green activities). Statutory sources: s.1 Compensation Act 2006 and ss.3–5 Social Action, Responsibility and Heroism Act 2015 (SARAH).",
+    required:{
+      cases:[ ['daborn'], ['watt','hertford'], ['tomlinson'] ],
+      core:['social utility','desirab','activity','society'],
+      phrases:['compensation act','s.1','sarah','save life','life and limb','grey and dull','national life']
+    }
+  },
+  {
+    q:"What has been held to be the effect of s.1 Compensation Act 2006?",
+    model:"Little or nothing. In Uren v Corporate Leisure (UK) Ltd (2010) QBD, Field J said it was common ground that s.1 adds nothing to the common law. In Scout Association v Barnes (2010) CA, Smith LJ emphasised that whether social benefit justifies the risk is a question of fact, degree and judgment to be decided individually — not by a broad-brush approach. The statute essentially restates the common-law position.",
+    required:{
+      cases:[ ['uren'], ['scout','barnes'] ],
+      core:['add','nothing','common law'],
+      phrases:['fact','degree','judgment','broad brush','smith','field']
+    }
+  },
+  {
+    q:"State the emergency action principle with authorities on BOTH sides.",
+    model:"Principle: where there is an emergency, the standard expected is that of a reasonable person placed in the defendant's (or claimant's) emergency position — less care is expected: Jones v Boyce (1816) (passenger who jumped from a negligently driven coach in fear). BUT emergency is only one factor, not a trump card — the defendant can still be held negligent: Griffin v Mersey Regional Ambulance Service (1992) (ambulance through red light — 60:40 apportionment).",
+    required:{
+      cases:[ ['jones','boyce'], ['griffin','mersey'] ],
+      core:['emergency','less care','not','trump'],
+      phrases:['ambulance','red light','60','apportion','agony']
+    }
+  },
+  {
+    q:"Explain the approach to sporting activities.",
+    model:"Participants are judged against the standard of the reasonable competitor in the relevant sport — reflecting the inherent risks and conventions of the game (Condon v Basi (1985)). The reasonable sportsperson makes reasonable mistakes within the ordinary incidents of the sport; conduct substantially outside those conventions may be a breach.",
+    required:{
+      cases:[ ['condon','basi'] ],
+      core:['sport','reasonable','competitor'],
+      phrases:['risk','convention','inherent','game']
+    }
+  },
+  {
+    q:"What is the Learned Hand formula, and what is its status in English law?",
+    model:"In United States v Carroll Towing Co (1947), Judge Learned Hand proposed that negligence is established where the burden of taking precautions (B) is less than the probability of harm (P) multiplied by the gravity of loss (L) — i.e. B < PL. In English law it is not adopted as a rule but reflects the kind of balancing the reasonable person performs. It faces the criticism that not everything (life, autonomy, social value) can be reduced to money; English law supplements the economic view with factors like social utility and the encouragement of desirable behaviour.",
+    required:{
+      cases:[ ['carroll towing'] ],
+      core:['hand','burden','probability','gravity','loss'],
+      phrases:['b < pl','b<pl','economic','not adopted','money']
+    }
+  },
+  {
+    q:"After establishing breach, what is the final question to answer and why does it matter for the next stage of the claim?",
+    model:"Whether the defendant in fact fell below the standard of the comparator in the circumstances — and if so, precisely how. The precise nature of the breach is important because it feeds directly into the next issue: causation (both factual and legal). The link between the particular failing and the damage must be established.",
+    required:{
+      cases:[],
+      core:['below','standard','comparator','causation','precise'],
+      phrases:['factual','legal','damage','link','next stage']
+    }
+  },
+];
+
+/* ====================================================================
+   UTILITIES
+   ==================================================================== */
+const shuffle = arr => {
+  const a = arr.slice();
+  for (let i=a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+};
+const el = (tag, props={}, children=[]) => {
+  const e = document.createElement(tag);
+  for (const k in props) {
+    if (k === 'class') e.className = props[k];
+    else if (k === 'html') e.innerHTML = props[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), props[k]);
+    else if (k === 'disabled') { if (props[k]) e.disabled = true; }
+    else e.setAttribute(k, props[k]);
+  }
+  (Array.isArray(children)?children:[children]).forEach(c => {
+    if (c == null || c === false) return;
+    if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+    else e.appendChild(c);
+  });
+  return e;
+};
+
+/* ====================================================================
+   MARKING ENGINE — offline / pattern-based
+   ==================================================================== */
+function markAnswer(student, card) {
+  const norm = student.toLowerCase().replace(/[\u2018\u2019\u201C\u201D]/g, "'").replace(/\s+/g,' ');
+  const req = card.required;
+
+  // Case check — student must mention at least one token from each case group
+  const casesHit = [], casesMissed = [];
+  for (const group of (req.cases||[])) {
+    const hit = group.every(tok => norm.includes(tok.toLowerCase()));
+    if (hit) casesHit.push(group);
+    else casesMissed.push(group);
+  }
+
+  const coreHit = [], coreMissed = [];
+  for (const tok of (req.core||[])) {
+    if (norm.includes(tok.toLowerCase())) coreHit.push(tok);
+    else coreMissed.push(tok);
+  }
+
+  const phrasesHit = [], phrasesMissed = [];
+  for (const tok of (req.phrases||[])) {
+    if (norm.includes(tok.toLowerCase())) phrasesHit.push(tok);
+    else phrasesMissed.push(tok);
+  }
+
+  const totalCases    = (req.cases||[]).length;
+  const totalCore     = (req.core||[]).length;
+  const totalPhrases  = (req.phrases||[]).length;
+
+  const casePct  = totalCases   ? casesHit.length   / totalCases   : 1;
+  const corePct  = totalCore    ? coreHit.length    / totalCore    : 1;
+  const phrasePct= totalPhrases ? phrasesHit.length / totalPhrases : 1;
+
+  // Weighted score: authorities and principle concepts matter most,
+  // phrases are icing
+  const score = (casePct * 0.45) + (corePct * 0.4) + (phrasePct * 0.15);
+
+  let verdict, headline;
+  if (casePct === 1 && corePct >= 0.8 && phrasePct >= 0.5) {
+    verdict = 'excellent';
+    headline = 'Substantively accurate, properly authority-backed, and covers the key points — this is first-class standard.';
+  } else if (casePct >= 0.5 && corePct >= 0.6) {
+    verdict = 'good';
+    headline = 'You have the principle and the authority broadly right — tighten the specifics to reach first-class.';
+  } else if (corePct >= 0.5 || casePct >= 0.5 || score >= 0.3) {
+    verdict = 'partial';
+    headline = 'Partial grasp of the law — either missing authority or missing a key limb of the principle.';
+  } else {
+    verdict = 'wrong';
+    headline = 'The core of the answer is not yet there — review the model answer and rework from scratch.';
+  }
+
+  // Build friendly labels
+  const fmtCase = group => group.map(g => g.charAt(0).toUpperCase()+g.slice(1)).join(' ');
+
+  const correctPoints = [];
+  if (casesHit.length) correctPoints.push('Authority cited: ' + casesHit.map(fmtCase).join(', '));
+  if (coreHit.length)  correctPoints.push('Principle terms present: ' + coreHit.join(', '));
+  if (phrasesHit.length) correctPoints.push('Strong detail / buzzwords: ' + phrasesHit.join(', '));
+
+  const missingPoints = [];
+  if (casesMissed.length) missingPoints.push('Authority not cited: ' + casesMissed.map(fmtCase).join('; '));
+  if (coreMissed.length)  missingPoints.push('Missing principle term(s): ' + coreMissed.join(', '));
+  if (phrasesMissed.length) missingPoints.push('Could add for first-class: ' + phrasesMissed.join(', '));
+
+  let refinement;
+  if (verdict === 'excellent')
+    refinement = 'Polish: add a judge by name where you can, and anchor the statement with a short quoted phrase to demonstrate close reading.';
+  else if (verdict === 'good')
+    refinement = 'Include all required authorities, and make sure you articulate each limb of the principle explicitly — do not leave the examiner to infer.';
+  else if (verdict === 'partial')
+    refinement = 'Structure your answer as: (i) state the principle; (ii) cite the authority (case, year, court); (iii) add the key judicial phrase. That order alone lifts the mark.';
+  else
+    refinement = 'Re-read the model answer, then try again without looking. Focus on the single key case and the single core principle before adding detail.';
+
+  return { verdict, headline, correctPoints, missingPoints, refinement };
+}
+
+/* ====================================================================
+   STATE
+   ==================================================================== */
+const state = {
+  tab: 'match',
+  match: {
+    roundIdx: 0,
+    caseOrder: shuffle(ROUNDS[0].pairs.map((_,i)=>i)),
+    principleOrder: shuffle(ROUNDS[0].pairs.map((_,i)=>i)),
+    selectedCase: null,
+    selectedPrinc: null,
+    matched: new Set(),
+    wrongFlash: { c:null, p:null },
+    status: { type:null, msg:'' },
+    mistakes: 0,
+    totalMistakes: 0,
+    done: false,
+  },
+  flash: {
+    idx: 0,
+    answer: '',
+    feedback: null,
+    showModel: false,
+    scores: [],
+    done: false,
+  }
+};
+
+const $app = document.getElementById('app');
+const $tabs = document.getElementById('tabs');
+
+$tabs.addEventListener('click', (e) => {
+  const t = e.target.closest('.tab');
+  if (!t) return;
+  state.tab = t.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === state.tab));
+  render();
+});
+
+/* ====================================================================
+   RENDERERS
+   ==================================================================== */
+function render() {
+  $app.innerHTML = '';
+  if (state.tab === 'match') {
+    if (state.match.done) $app.appendChild(renderMatchDone());
+    else $app.appendChild(renderMatch());
+  } else {
+    if (state.flash.done) $app.appendChild(renderFlashDone());
+    else $app.appendChild(renderFlash());
+  }
+}
+
+function renderMatch() {
+  const s = state.match;
+  const round = ROUNDS[s.roundIdx];
+  const totalPairs = round.pairs.length;
+  const overallPct = ((s.roundIdx + s.matched.size/totalPairs) / ROUNDS.length) * 100;
+  const roundPct = (s.matched.size/totalPairs) * 100;
+
+  const card = el('div', { class:'card' });
+
+  card.appendChild(el('div', { class:'progress' }, [
+    el('span', {}, `Round ${s.roundIdx+1} / ${ROUNDS.length}`),
+    (() => { const bar = el('div', { class:'progress-bar' }); bar.appendChild(el('span',{ style:`width:${overallPct}%`})); return bar; })(),
+    el('span', {}, `${Math.round(overallPct)}%`)
+  ]));
+  card.appendChild(el('h2', {}, round.title));
+  card.appendChild(el('p', { class:'blurb' }, round.blurb));
+  card.appendChild(el('div', { class:'progress' }, [
+    el('span', {}, `Matched ${s.matched.size}/${totalPairs}`),
+    (() => { const bar = el('div', { class:'progress-bar' }); bar.appendChild(el('span',{ style:`width:${roundPct}%`})); return bar; })(),
+    el('span', {}, `${s.mistakes} ${s.mistakes===1?'slip':'slips'} this round`)
+  ]));
+
+  const grid = el('div', { class:'match' });
+
+  const caseCol = el('div', {}, [el('div', { class:'col-label' }, 'Case')]);
+  s.caseOrder.forEach(cIdx => {
+    const matched = s.matched.has(cIdx);
+    const sel = s.selectedCase === cIdx;
+    const wr = s.wrongFlash.c === cIdx;
+    caseCol.appendChild(el('button', {
+      class: `chip case ${matched?'matched':''} ${sel?'selected':''} ${wr?'wrong':''}`,
+      disabled: matched,
+      onclick: () => pickCase(cIdx)
+    }, round.pairs[cIdx].case));
+  });
+
+  const principleCol = el('div', {}, [el('div', { class:'col-label' }, 'Principle / ratio')]);
+  s.principleOrder.forEach(pIdx => {
+    const matched = s.matched.has(pIdx);
+    const sel = s.selectedPrinc === pIdx;
+    const wr = s.wrongFlash.p === pIdx;
+    principleCol.appendChild(el('button', {
+      class: `chip ${matched?'matched':''} ${sel?'selected':''} ${wr?'wrong':''}`,
+      disabled: matched,
+      onclick: () => pickPrinc(pIdx)
+    }, round.pairs[pIdx].principle));
+  });
+
+  grid.appendChild(caseCol);
+  grid.appendChild(principleCol);
+  card.appendChild(grid);
+
+  const status = el('div', { class: `status ${s.status.type||''}` }, s.status.msg || 'Pick a case, then the matching principle (or vice versa).');
+  card.appendChild(status);
+
+  const actions = el('div', { class:'actions' });
+  actions.appendChild(el('button', { class:'btn ghost', onclick: () => resetRound(s.roundIdx) }, 'Reshuffle round'));
+  if (s.roundIdx > 0)
+    actions.appendChild(el('button', { class:'btn ghost', onclick: () => { state.match.roundIdx--; resetRound(state.match.roundIdx); } }, '← Previous round'));
+  card.appendChild(actions);
+
+  return card;
+}
+
+function pickCase(cIdx) {
+  const s = state.match;
+  if (s.matched.has(cIdx)) return;
+  if (s.selectedPrinc !== null) {
+    tryMatch(cIdx, s.selectedPrinc);
+  } else {
+    s.selectedCase = (s.selectedCase === cIdx) ? null : cIdx;
+    render();
+  }
+}
+function pickPrinc(pIdx) {
+  const s = state.match;
+  if (s.matched.has(pIdx)) return;
+  if (s.selectedCase !== null) {
+    tryMatch(s.selectedCase, pIdx);
+  } else {
+    s.selectedPrinc = (s.selectedPrinc === pIdx) ? null : pIdx;
+    render();
+  }
+}
+function tryMatch(cIdx, pIdx) {
+  const s = state.match;
+  const round = ROUNDS[s.roundIdx];
+  if (cIdx === pIdx) {
+    s.matched.add(cIdx);
+    s.status = { type:'correct', msg:`✓ Correct — "${round.pairs[cIdx].case}" is the authority for that principle.` };
+    s.selectedCase = null;
+    s.selectedPrinc = null;
+    render();
+    if (s.matched.size === round.pairs.length) {
+      setTimeout(() => {
+        if (s.roundIdx < ROUNDS.length - 1) {
+          s.roundIdx++;
+          resetRound(s.roundIdx);
+        } else {
+          s.done = true;
+          render();
+        }
+      }, 1300);
+    }
+  } else {
+    s.wrongFlash = { c: cIdx, p: pIdx };
+    s.mistakes++;
+    s.totalMistakes++;
+    s.status = { type:'wrong', msg:`✗ Not quite. "${round.pairs[cIdx].case}" actually stands for: ${round.pairs[cIdx].principle}` };
+    s.selectedCase = null;
+    s.selectedPrinc = null;
+    render();
+    setTimeout(() => { s.wrongFlash = { c:null, p:null }; render(); }, 500);
+  }
+}
+function resetRound(idx) {
+  const s = state.match;
+  s.roundIdx = idx;
+  s.caseOrder = shuffle(ROUNDS[idx].pairs.map((_,i)=>i));
+  s.principleOrder = shuffle(ROUNDS[idx].pairs.map((_,i)=>i));
+  s.selectedCase = null;
+  s.selectedPrinc = null;
+  s.matched = new Set();
+  s.wrongFlash = { c:null, p:null };
+  s.status = { type:null, msg:'' };
+  s.mistakes = 0;
+  render();
+}
+
+function renderMatchDone() {
+  const total = ROUNDS.reduce((a,r)=>a+r.pairs.length, 0);
+  const first = total - state.match.totalMistakes;
+  const pct = Math.round(first/total*100);
+  const card = el('div', { class:'card finish' });
+  card.appendChild(el('h2', {}, 'Matching complete.'));
+  card.appendChild(el('div', { class:'score' }, `${first} / ${total} correct on first attempt (${pct}%) · ${state.match.totalMistakes} corrections`));
+  const actions = el('div', { class:'actions', style:'justify-content:center' });
+  actions.appendChild(el('button', { class:'btn', onclick: () => { state.tab='flash'; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab==='flash')); render(); } }, 'Continue to flashcards →'));
+  actions.appendChild(el('button', { class:'btn ghost', onclick: () => { state.match.done=false; state.match.totalMistakes=0; resetRound(0); } }, 'Replay matching'));
+  card.appendChild(actions);
+  return card;
+}
+
+/* ------- flashcards ------- */
+function renderFlash() {
+  const s = state.flash;
+  const card = FLASHCARDS[s.idx];
+  const pct = ((s.idx + (s.feedback ? 1 : 0)) / FLASHCARDS.length) * 100;
+
+  const wrap = el('div', { class:'card' });
+
+  wrap.appendChild(el('div', { class:'progress' }, [
+    el('span', {}, `Flashcard ${s.idx+1} / ${FLASHCARDS.length}`),
+    (() => { const bar = el('div', { class:'progress-bar' }); bar.appendChild(el('span', { style: `width:${pct}%` })); return bar; })(),
+    el('span', {}, 'State the principle')
+  ]));
+
+  wrap.appendChild(el('p', { class:'flash-q' }, card.q));
+
+  const ta = el('textarea', {
+    class:'input',
+    placeholder: "State the principle in your own words — and cite the authority. E.g. 'Per X in Y (date), …'",
+    oninput: (e) => { state.flash.answer = e.target.value; },
+    disabled: !!s.feedback
+  });
+  ta.value = s.answer;
+  wrap.appendChild(ta);
+
+  wrap.appendChild(el('div', { class:'hint' }, 'Tip: include (i) the principle; (ii) the case name and year; (iii) the key phrase or judge where you can.'));
+
+  const actions = el('div', { class:'actions' });
+  if (!s.feedback) {
+    actions.appendChild(el('button', { class:'btn', onclick: () => {
+      if (!state.flash.answer.trim()) {
+        state.flash.feedback = { verdict:'wrong', headline:'Write your answer first — even a rough attempt is better than skipping.', correctPoints:[], missingPoints:[], refinement:'Try at least a sentence that states the principle and names the case.' };
+      } else {
+        state.flash.feedback = markAnswer(state.flash.answer, card);
+        state.flash.scores.push({ q: card.q, verdict: state.flash.feedback.verdict });
+      }
+      render();
+    }}, 'Submit for marking'));
+  }
+  actions.appendChild(el('button', { class:'btn ghost', onclick: () => { state.flash.showModel = !state.flash.showModel; render(); } }, s.showModel ? 'Hide model answer' : 'Reveal model answer'));
+  if (s.idx > 0)
+    actions.appendChild(el('button', { class:'btn ghost', onclick: () => { state.flash.idx--; state.flash.answer=''; state.flash.feedback=null; state.flash.showModel=false; render(); } }, '← Previous'));
+  if (s.feedback) {
+    actions.appendChild(el('button', { class:'btn', onclick: () => {
+      if (state.flash.idx < FLASHCARDS.length - 1) {
+        state.flash.idx++;
+        state.flash.answer='';
+        state.flash.feedback=null;
+        state.flash.showModel=false;
+      } else {
+        state.flash.done = true;
+      }
+      render();
+    }}, state.flash.idx < FLASHCARDS.length-1 ? 'Next flashcard →' : 'Finish →'));
+  }
+  wrap.appendChild(actions);
+
+  if (s.feedback) {
+    const fb = el('div', { class:`feedback ${s.feedback.verdict}` });
+    const verdictText = {
+      excellent: '✓ Excellent — first-class standard',
+      good: '✓ Good — approaching first-class',
+      partial: '~ Partial — not yet at first-class',
+      wrong: '✗ Substantially wrong — review the law'
+    }[s.feedback.verdict];
+    fb.appendChild(el('p', { class:'verdict' }, verdictText));
+    fb.appendChild(el('p', {}, s.feedback.headline));
+    if (s.feedback.correctPoints && s.feedback.correctPoints.length) {
+      fb.appendChild(el('p', { html: '<strong>What you got right:</strong>' }));
+      const ul = el('ul');
+      s.feedback.correctPoints.forEach(p => ul.appendChild(el('li', {}, p)));
+      fb.appendChild(ul);
+    }
+    if (s.feedback.missingPoints && s.feedback.missingPoints.length) {
+      fb.appendChild(el('p', { html: '<strong>What was missing or needs adding:</strong>' }));
+      const ul = el('ul');
+      s.feedback.missingPoints.forEach(p => ul.appendChild(el('li', {}, p)));
+      fb.appendChild(ul);
+    }
+    if (s.feedback.refinement) {
+      const p = el('p'); p.innerHTML = '<strong>To reach first-class:</strong> ' + s.feedback.refinement;
+      fb.appendChild(p);
+    }
+    wrap.appendChild(fb);
+  }
+
+  if (s.showModel) {
+    const m = el('div', { class:'model' });
+    m.appendChild(el('div', { class:'label' }, 'Model answer'));
+    m.appendChild(document.createTextNode(card.model));
+    wrap.appendChild(m);
+  }
+
+  return wrap;
+}
+
+function renderFlashDone() {
+  const scores = state.flash.scores;
+  const counts = scores.reduce((a,s)=>{ a[s.verdict]=(a[s.verdict]||0)+1; return a; }, {});
+  const total = scores.length || 1;
+  const first = (counts.excellent||0) + (counts.good||0);
+  const pct = Math.round(first/total*100);
+  const card = el('div', { class:'card finish' });
+  card.appendChild(el('h2', {}, 'Revision complete.'));
+  card.appendChild(el('div', { class:'score' }, `Of ${total} flashcards, ${first} reached a first-class standard (${pct}%).`));
+  const tally = el('div', { class:'tally' });
+  tally.appendChild(el('span', {}, `✓ Excellent: ${counts.excellent||0}`));
+  tally.appendChild(el('span', {}, `✓ Good: ${counts.good||0}`));
+  tally.appendChild(el('span', {}, `~ Partial: ${counts.partial||0}`));
+  tally.appendChild(el('span', {}, `✗ Wrong: ${counts.wrong||0}`));
+  card.appendChild(tally);
+  const actions = el('div', { class:'actions', style:'justify-content:center' });
+  actions.appendChild(el('button', { class:'btn', onclick: () => { state.flash = { idx:0, answer:'', feedback:null, showModel:false, scores:[], done:false }; render(); } }, 'Redo flashcards'));
+  actions.appendChild(el('button', { class:'btn ghost', onclick: () => {
+    state.match = { roundIdx:0, caseOrder:shuffle(ROUNDS[0].pairs.map((_,i)=>i)), principleOrder:shuffle(ROUNDS[0].pairs.map((_,i)=>i)), selectedCase:null, selectedPrinc:null, matched:new Set(), wrongFlash:{c:null,p:null}, status:{type:null,msg:''}, mistakes:0, totalMistakes:0, done:false };
+    state.flash = { idx:0, answer:'', feedback:null, showModel:false, scores:[], done:false };
+    state.tab = 'match';
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab==='match'));
+    render();
+  } }, 'Start over from matching'));
+  card.appendChild(actions);
+  return card;
+}
+
+render();
+</script>
+</body>
+</html>
